@@ -1,0 +1,41 @@
+GET http://localhost:5213/pokemons
+
+###
+
+GET http://localhost:5213/pokemons/1
+
+###`
+
+POST http://localhost:5213/pokemons
+Content-Type: application/json
+
+{
+    "name": "Raichu",
+    "type": "Electric",
+    "hp": 60,
+    "attack": 90,
+    "defense": 55,
+    "specialAttack": 90,
+    "specialDefense": 80,
+    "speed": 110
+}
+
+###
+
+PUT http://localhost:5213/pokemons/1
+Content-Type: application/json
+
+{
+    "name": "Bulbasaur",
+    "type": "Poison",
+    "hp": 45,
+    "attack": 49,
+    "defense": 49,
+    "specialAttack": 65,
+    "specialDefense": 65,
+    "speed": 45
+  }
+
+###
+
+DELETE http://localhost:5213/pokemons/6
