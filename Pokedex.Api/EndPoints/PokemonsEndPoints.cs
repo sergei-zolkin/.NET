@@ -1,4 +1,7 @@
+using Microsoft.EntityFrameworkCore;
+using Pokedex.Api.Data;
 using Pokedex.Api.Dtos;
+using Pokedex.Api.Models;
 
 namespace Pokedex.Api.EndPoints;
 
@@ -6,83 +9,114 @@ public static class PokemonsEndPoints
 {
 
     const string GetPokemonEndPoint = "GetPokemon";
-
-    private static readonly List<PokemonDTO> pokemons = [
-    new (1, "Bubasaur", "Grass", 45, 49, 49, 65, 65, 45),
-    new (2, "Charmander", "Fire", 39, 52, 43, 60, 50, 65),
-    new (3, "Squirtle", "Water", 44, 48, 65, 50, 64, 43),
-    new (4, "Caterpie", "Bug", 45, 30, 35, 20, 20, 45),
-    new (5, "Pidgey", "Normal", 40, 45, 40, 35, 35, 56),
-    new (6, "Pikachu", "Electric", 35, 55, 40, 50, 50, 90)
-    ];
-
+    
     public static void MapPokemonsEndPoints(this WebApplication app)
     {
+        var group = app.MapGroup("/pokemons");
         // GET /pokemons - get all of the pokemons
-        app.MapGet("/pokemons", () => pokemons);
+        group.MapGet("/", async (PokedexContext dbContext) => 
+            await dbContext.Pokemons.Include(pokemon => pokemon.PokemonType)
+                                    .Select(pokemon => 
+            new PokemonDTO(
+                pokemon.Id,
+                pokemon.Name,
+                pokemon.PokemonType.Name,
+                pokemon.HP,
+                pokemon.Attack,
+                pokemon.Defense,
+                pokemon.SpecialAttack,
+                pokemon.SpecialDefense,
+                pokemon.Speed
+            )).AsNoTracking().ToListAsync());
 
         // GET /pokemons/1 - get the first pokemon
-        app.MapGet(
-            "/pokemons/{id}",
-            (int id) => 
+        group.MapGet("/{id}", async (int id, PokedexContext dbContext) => 
             {
-                var pokemon = pokemons.Find(pokemon => pokemon.Id == id);
+                var pokemon = await dbContext.Pokemons.FindAsync(id);
 
-                return pokemon is null ? Results.NotFound() : Results.Ok(pokemon);
+                return pokemon is null ? Results.NotFound() : Results.Ok(
+                    new PokemonDetailsDTO(
+                        pokemon.Id,
+                        pokemon.Name,
+                        pokemon.PokemonTypeId,
+                        pokemon.HP,
+                        pokemon.Attack,
+                        pokemon.Defense,
+                        pokemon.SpecialAttack,
+                        pokemon.SpecialDefense,
+                        pokemon.Speed
+                    )
+                );
             }
         ).WithName(GetPokemonEndPoint);
 
         // POST /pokemons - create a new pokemon
-        app.MapPost("/pokemons", (CreatePokemonDTO newPokemon) => 
+        group.MapPost("/", async (CreatePokemonDTO newPokemon, PokedexContext dbContext) => 
         {
-            PokemonDTO pokemon = new (
-                pokemons.Count + 1,
-                newPokemon.Name,
-                newPokemon.Type,
-                newPokemon.HP,
-                newPokemon.Attack,
-                newPokemon.Defense,
-                newPokemon.SpecialAttack,
-                newPokemon.SpecialDefense,
-                newPokemon.Speed
+            Pokemon pokemon = new ()
+            {
+                Name = newPokemon.Name,
+                PokemonTypeId = newPokemon.PokemonTypeId,
+                HP = newPokemon.HP,
+                Attack = newPokemon.Attack,
+                Defense = newPokemon.Defense,
+                SpecialAttack = newPokemon.SpecialAttack,
+                SpecialDefense = newPokemon.SpecialDefense,
+                Speed = newPokemon.Speed
+            };
+
+            dbContext.Pokemons.Add(pokemon);
+            await dbContext.SaveChangesAsync();
+
+            PokemonDetailsDTO pokemonDTO = new (
+                pokemon.Id,
+                pokemon.Name, 
+                pokemon.PokemonTypeId,
+                pokemon.HP,
+                pokemon.Attack,
+                pokemon.Defense,
+                pokemon.SpecialAttack,
+                pokemon.SpecialDefense,
+                pokemon.Speed
             );
 
-            pokemons.Add(pokemon);
-
             return Results.AcceptedAtRoute(
-                GetPokemonEndPoint, new {id = pokemon.Id}, pokemon
+                GetPokemonEndPoint, new {id = pokemonDTO.Id}, pokemonDTO
             );
         });
 
 
         // PUT /pokemons/1 - update the pokemon with id 1
-        app.MapPut("/pokemons/{id}", (int id, UpdatePokemonDTO updatedPokemon) =>
+        group.MapPut("/{id}", async (
+            int id, 
+            UpdatePokemonDTO updatedPokemon,
+            PokedexContext dbContext) =>
         {
-            int index = pokemons.FindIndex(pokemon => pokemon.Id == id);
+            var existingPokemon = await dbContext.Pokemons.FindAsync(id);
 
-            if (index == -1)
+            if (existingPokemon is null)
             {
                 return Results.NotFound();
             }
 
-            pokemons[index] = new PokemonDTO(
-                Id: id,
-                Name: updatedPokemon.Name,
-                Type: updatedPokemon.Type,
-                HP: updatedPokemon.HP,
-                Attack: updatedPokemon.Attack,
-                Defense: updatedPokemon.Defense,
-                SpecialAttack: updatedPokemon.SpecialAttack,
-                SpecialDefense: updatedPokemon.SpecialDefense,
-                Speed: updatedPokemon.Speed
-            );
+            existingPokemon.Name = updatedPokemon.Name;
+            existingPokemon.PokemonTypeId = updatedPokemon.PokemonTypeId;
+            existingPokemon.HP = updatedPokemon.HP;
+            existingPokemon.Attack = updatedPokemon.Attack;
+            existingPokemon.Defense = updatedPokemon.Defense;
+            existingPokemon.SpecialAttack = updatedPokemon.SpecialAttack;
+            existingPokemon.SpecialDefense = updatedPokemon.SpecialDefense;
+            existingPokemon.Speed = updatedPokemon.Speed;
+            
+            await dbContext.SaveChangesAsync();
 
             return Results.NoContent();
         });
 
-        app.MapDelete("/pokemons/{id}", (int id) =>
+        group.MapDelete("/{id}", async (int id, PokedexContext dbContext) =>
         {
-            pokemons.RemoveAll(pokemon => pokemon.Id == id);
+            await dbContext.Pokemons.Where(pokemon => pokemon.Id == id)
+                              .ExecuteDeleteAsync();
 
             return Results.NoContent();
         });

@@ -11,7 +11,7 @@ Content-Type: application/json
 
 {
     "name": "Raichu",
-    "type": "Electric",
+    "pokemontypeid": "6",
     "hp": 60,
     "attack": 90,
     "defense": 55,
@@ -27,7 +27,7 @@ Content-Type: application/json
 
 {
     "name": "Bulbasaur",
-    "type": "Poison",
+    "pokemontypeid": "7",
     "hp": 45,
     "attack": 49,
     "defense": 49,
@@ -39,3 +39,7 @@ Content-Type: application/json
 ###
 
 DELETE http://localhost:5213/pokemons/6
+
+###
+
+GET http://localhost:5213/types
