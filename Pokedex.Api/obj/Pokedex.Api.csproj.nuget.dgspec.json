@@ -1,27 +1,25 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\zolki\\vs-code\\pokedex\\Pokedex.Api\\Pokedex.Api.csproj": {}
+    "/Users/natalia/RiderProjects/PokedexApiProject/.NET/Pokedex.Api/Pokedex.Api.csproj": {}
   },
   "projects": {
-    "C:\\Users\\zolki\\vs-code\\pokedex\\Pokedex.Api\\Pokedex.Api.csproj": {
+    "/Users/natalia/RiderProjects/PokedexApiProject/.NET/Pokedex.Api/Pokedex.Api.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\zolki\\vs-code\\pokedex\\Pokedex.Api\\Pokedex.Api.csproj",
+        "projectUniqueName": "/Users/natalia/RiderProjects/PokedexApiProject/.NET/Pokedex.Api/Pokedex.Api.csproj",
         "projectName": "Pokedex.Api",
-        "projectPath": "C:\\Users\\zolki\\vs-code\\pokedex\\Pokedex.Api\\Pokedex.Api.csproj",
-        "packagesPath": "C:\\Users\\zolki\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\zolki\\vs-code\\pokedex\\Pokedex.Api\\obj\\",
+        "projectPath": "/Users/natalia/RiderProjects/PokedexApiProject/.NET/Pokedex.Api/Pokedex.Api.csproj",
+        "packagesPath": "/Users/natalia/.nuget/packages/",
+        "outputPath": "/Users/natalia/RiderProjects/PokedexApiProject/.NET/Pokedex.Api/obj/",
         "projectStyle": "PackageReference",
         "configFilePaths": [
-          "C:\\Users\\zolki\\AppData\\Roaming\\NuGet\\NuGet.Config",
-          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
+          "/Users/natalia/.nuget/NuGet/NuGet.Config"
         ],
         "originalTargetFrameworks": [
           "net10.0"
         ],
         "sources": {
-          "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
           "https://api.nuget.org/v3/index.json": {}
         },
         "frameworks": {
@@ -47,6 +45,18 @@
         "net10.0": {
           "framework": "net10.0",
           "targetAlias": "net10.0",
+          "dependencies": {
+            "Microsoft.EntityFrameworkCore.Design": {
+              "include": "Runtime, Build, Native, ContentFiles, Analyzers, BuildTransitive",
+              "suppressParent": "All",
+              "target": "Package",
+              "version": "[10.0.9, )"
+            },
+            "Microsoft.EntityFrameworkCore.Sqlite": {
+              "target": "Package",
+              "version": "[10.0.9, )"
+            }
+          },
           "imports": [
             "net461",
             "net462",
@@ -66,7 +76,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.301/PortableRuntimeIdentifierGraph.json",
+          "runtimeIdentifierGraphPath": "/usr/local/share/dotnet/x64/sdk/10.0.301/PortableRuntimeIdentifierGraph.json",
           "packagesToPrune": {
             "Microsoft.AspNetCore": "(,10.0.32767]",
             "Microsoft.AspNetCore.Antiforgery": "(,10.0.32767]",

@@ -1,5 +1,8 @@
 bin/
 obj/
+.idea/
+.gitignore
+Folder.DotSettings.User
 
 *.db
 *.db-shm
