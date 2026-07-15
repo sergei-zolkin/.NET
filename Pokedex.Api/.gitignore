@@ -3,6 +3,7 @@ obj/
 .idea/
 .gitignore
 Folder.DotSettings.User
+.vscode
 
 *.db
 *.db-shm
