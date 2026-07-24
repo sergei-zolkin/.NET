@@ -9,7 +9,7 @@ public static class PokemonsEndPoints
 {
 
     const string GetPokemonEndPoint = "GetPokemon";
-    
+
     public static void MapPokemonsEndPoints(this WebApplication app)
     {
         var group = app.MapGroup("/pokemons");
@@ -112,6 +112,34 @@ public static class PokemonsEndPoints
 
             return Results.NoContent();
         });
+
+        // PATCH /pokemons/1 - modify the first pokemon
+        group.MapPatch("/{id}", async (
+            int id,
+            ModifyPokemonDTO modifiedPokemon,
+            PokedexContext dbContext) =>
+        {
+            var existingPokemon = await dbContext.Pokemons.FindAsync(id);
+
+            if (existingPokemon is null)
+            {
+                return Results.NotFound();
+            }
+
+            existingPokemon.Name = modifiedPokemon.Name ?? existingPokemon.Name;
+            existingPokemon.PokemonTypeId = modifiedPokemon.PokemonTypeId ?? existingPokemon.PokemonTypeId;
+            existingPokemon.HP = modifiedPokemon.HP ?? existingPokemon.HP;
+            existingPokemon.Attack = modifiedPokemon.Attack ?? existingPokemon.Attack;
+            existingPokemon.Defense = modifiedPokemon.Defense ?? existingPokemon.Defense;
+            existingPokemon.SpecialAttack = modifiedPokemon.SpecialAttack ?? existingPokemon.SpecialAttack;
+            existingPokemon.SpecialDefense = modifiedPokemon.SpecialDefense ?? existingPokemon.SpecialDefense;
+            existingPokemon.Speed = modifiedPokemon.Speed ?? existingPokemon.Speed;
+
+            await dbContext.SaveChangesAsync();
+
+            return Results.NoContent();
+        }
+            );
 
         group.MapDelete("/{id}", async (int id, PokedexContext dbContext) =>
         {

@@ -38,6 +38,15 @@ Content-Type: application/json
 
 ###
 
+PATCH http://localhost:5213/pokemons/1
+Content-Type: application/json
+
+{
+  "pokemontypeid": 1
+}
+
+###
+
 DELETE http://localhost:5213/pokemons/6
 
 ###
