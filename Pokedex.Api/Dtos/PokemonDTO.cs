@@ -3,7 +3,7 @@ namespace Pokedex.Api.Dtos;
 public record class PokemonDTO(
     int Id,
     string Name,
-    string Type,
+    string PokemonType,
     int HP,
     int Attack,
     int Defense,
