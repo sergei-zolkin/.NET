@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using Pokedex.Api.Data;
 using Pokedex.Api.Dtos;
@@ -14,20 +15,42 @@ public static class PokemonsEndPoints
     {
         var group = app.MapGroup("/pokemons");
         // GET /pokemons - get all of the pokemons
-        group.MapGet("/", async (PokedexContext dbContext) => 
-            await dbContext.Pokemons.Include(pokemon => pokemon.PokemonType)
-                                    .Select(pokemon => 
-            new PokemonDTO(
-                pokemon.Id,
-                pokemon.Name,
-                pokemon.PokemonType.Name,
-                pokemon.HP,
-                pokemon.Attack,
-                pokemon.Defense,
-                pokemon.SpecialAttack,
-                pokemon.SpecialDefense,
-                pokemon.Speed
-            )).AsNoTracking().ToListAsync());
+        group.MapGet("/", async (
+            int? pokemonTypeId, 
+            string? searchKey, 
+            string? sortBy,
+            bool? descending,
+            PokedexContext? dbContext) =>
+        {
+            var query = dbContext.Pokemons.AsNoTracking().AsQueryable();
+            
+            if (pokemonTypeId is not null)
+            {
+                query = query.Where(pokemon => pokemon.PokemonTypeId == pokemonTypeId);
+            }
+
+            if (searchKey is not null)
+            {
+                query = query.Where(pokemon => pokemon.Name.ToLower().Contains(searchKey.ToLower()));
+            }
+
+            var sortParameter = GetValidSortParameter(sortBy);
+            bool descendingSort = descending ?? false;
+            query = descendingSort ? query.OrderByDescending(sortParameter) : query.OrderBy(sortParameter);
+            
+            return await query.Select(pokemon =>
+                    new PokemonDTO(
+                        pokemon.Id,
+                        pokemon.Name,
+                        pokemon.PokemonType.Name,
+                        pokemon.HP,
+                        pokemon.Attack,
+                        pokemon.Defense,
+                        pokemon.SpecialAttack,
+                        pokemon.SpecialDefense,
+                        pokemon.Speed
+                    )).AsNoTracking().ToListAsync();
+        });
 
         // GET /pokemons/1 - get the first pokemon
         group.MapGet("/{id}", async (int id, PokedexContext dbContext) => 
@@ -148,5 +171,20 @@ public static class PokemonsEndPoints
 
             return Results.NoContent();
         });
+        
+    }
+
+    private static Expression<Func<Pokemon, int>> GetValidSortParameter(string? sortBy)
+    {
+        return sortBy?.ToLower() switch
+        {
+            "hp" => pokemon => pokemon.HP,
+            "attack" => pokemon => pokemon.Attack,
+            "defense" => pokemon => pokemon.Defense,
+            "specialattack" => pokemon => pokemon.SpecialAttack,
+            "specialdefense" => pokemon => pokemon.SpecialDefense,
+            "speed" => pokemon => pokemon.Speed,
+            _ => pokemon => pokemon.Id
+        };
     }
 }
